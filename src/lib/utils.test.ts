@@ -674,3 +674,28 @@ describe('getAdditionalCardsFee by year', () => {
     expect(getAdditionalCardsFee(card, 2026, { additionalCards: 2 })).toBe(390);
   });
 });
+
+describe('per-use benefits (lounge visits)', () => {
+  const lounge = createDefinition({
+    id: 'lounge', creditAmount: 0, valuePerUse: 50,
+    policies: [{ startsOn: '2024-01-01', allowance: 0, resetFrequency: 'annual', description: 'Lounge', sourceUrls: [] }],
+  });
+  const now = new Date('2026-12-10T00:00:00Z');
+
+  it('values the year at the visits logged and leaves nothing available', () => {
+    const snapshot = buildBenefitUsageSnapshot(lounge, createUserState({ transactions: [
+      { date: '2026-02-15T00:00:00.000Z', description: 'Logged', amount: 50 },
+      { date: '2026-08-15T00:00:00.000Z', description: 'Logged', amount: 100 },
+    ] }), 2026, { now });
+    expect(snapshot.currentUsed).toBe(150);
+    expect(snapshot.annualValue).toBe(150);
+    expect(snapshot.availableNow).toBe(0);
+    expect(snapshot.status).toBe('completed');
+    expect(snapshot.availabilityNote).toBe('3 visits logged in 2026');
+  });
+
+  it('is pending with no visits this year and unavailable in a past year', () => {
+    expect(buildBenefitUsageSnapshot(lounge, createUserState(), 2026, { now }).status).toBe('pending');
+    expect(buildBenefitUsageSnapshot(lounge, createUserState(), 2025, { now }).status).toBe('unavailable');
+  });
+});

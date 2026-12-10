@@ -150,6 +150,25 @@ export function buildBenefitUsageSnapshot(definition: BenefitDefinition, userSta
   let availabilityNote: string | undefined;
   let unknownAvailability = false;
 
+  if (definition.valuePerUse) {
+    // Uncapped, per-use benefit: the year's value is what was used.
+    const period = makePeriod(`${definition.id}-${year}-uses`, yearStart, yearEnd, policies, transactions, reference);
+    period.allowance = currentUsed;
+    period.availableNow = 0;
+    period.isCurrent = isCurrentYear;
+    period.status = currentUsed > 0 ? 'completed' : year >= now.getUTCFullYear() ? 'pending' : 'unavailable';
+    period.unavailableReason = period.status === 'unavailable' ? 'No visits logged this year.' : undefined;
+    period.policyNote = displayPolicy.note;
+    const visits = Math.round(currentUsed / definition.valuePerUse);
+    return {
+      periods: [period], currentUsed, status: period.status, yearTransactions, creditAmount: currentUsed,
+      annualValue: currentUsed, availableNow: 0,
+      availabilityNote: `${visits} ${visits === 1 ? 'visit' : 'visits'} logged in ${year}`,
+      shortDescription: displayPolicy.description, resetFrequency: displayPolicy.resetFrequency,
+      effectiveStartDate: period.startDate, effectiveEndDate: period.endDate,
+    };
+  }
+
   if (displayPolicy.resetFrequency === '4-year') {
     const latest = transactions.filter(tx => tx.amount > 0 && Date.parse(tx.date) <= reference)
       .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))[0];

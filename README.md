@@ -50,6 +50,7 @@ Amounts below reflect the 2026 policies. The app uses dated definitions for hist
 | Saks Fifth Avenue | $50 in 2026 | Ended June 30, 2026 | Yes |
 | Oura Ring | $200 | Annual | Yes |
 | Equinox | $300 | Annual | Yes |
+| Lounge Access | Estimated $50 per logged visit | Annual | No |
 
 ### Chase Sapphire Reserve
 
@@ -63,6 +64,10 @@ Amounts below reflect the 2026 policies. The app uses dated definitions for hist
 | Lyft | $120 | Monthly ($10/mo) | Yes |
 | Peloton | $120 | Monthly ($10/mo) | Yes |
 | StubHub/viagogo | $300 | Twice-yearly ($150 each) | Yes |
+| Apple TV | About $180 (Chase: $324 with Apple Music) | Annual | Yes |
+| Apple Music | About $144 | Annual | Yes |
+| DashPass | $120 | Annual | Yes |
+| Lounge Access | Estimated $50 per logged visit | Annual | No |
 
 ### Calculations and account settings
 
@@ -71,6 +76,7 @@ Amounts below reflect the 2026 policies. The app uses dated definitions for hist
 - **Airline Fee** can show an inferred airline from a reimbursement's description or a same-amount airline charge in the preceding 14 days. Detection uses only the selected year's credits and leaves conflicting evidence unresolved. The hint does not confirm the selection in your Amex account.
 - **Uber Cash** is excluded from all calculations. **DoorDash** and **Lyft** usage cannot currently be read from a card statement.
 - **Global Entry/TSA PreCheck** retains its four-year eligibility cycle across years, while a reimbursement contributes to used value only in the year received. A covered cycle does not add another annual allowance. Amex's current limits are $120 for Global Entry or up to $85 for TSA PreCheck. Eligibility depends on having the earlier credit in imported history.
+- **Lounge Access**, **Apple TV**, **Apple Music** and **DashPass** never appear as statement credits. Log them under **Logged usage** in the Transactions window. Lounge visits are entered as a count and valued at an estimated $50 each, so their yearly value is whatever you logged.
 - Set the **Travel credit reset date** shown by Chase in the Travel benefit card. Until that date is provided, the summary shows a `+` and leaves the unknown travel allowance out of Still available.
 - Chase's **Manage benefits** menu has a **2025 benefit rollout** setting. The default is October 26 for existing cardholders who applied before June 23, 2025. Select June 23 for the new-card rollout.
 

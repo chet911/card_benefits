@@ -418,6 +418,28 @@
       ]
     },
     {
+      "id": "amex-lounge",
+      "cardId": "amex-platinum",
+      "name": "Lounge Access",
+      "shortDescription": "Global Lounge Collection (Centurion, Priority Pass, Delta Sky Club and more), valued at $50 per visit",
+      "creditAmount": 0,
+      "resetFrequency": "annual",
+      "enrollmentRequired": false,
+      "valuePerUse": 50,
+      "policies": [
+        {
+          "startsOn": "2024-01-01",
+          "allowance": 0,
+          "resetFrequency": "annual",
+          "description": "Global Lounge Collection, valued at $50 per visit",
+          "note": "No statement credit. Log each visit; it counts at an estimated $50 per visit.",
+          "sourceUrls": [
+            "https://www.americanexpress.com/us/credit-cards/card/platinum/"
+          ]
+        }
+      ]
+    },
+    {
       "id": "csr-travel-credit",
       "cardId": "chase-sapphire-reserve",
       "name": "Travel",
@@ -655,6 +677,93 @@
           ],
           "endsOn": "2026-12-31",
           "note": "Prepaid stays of at least two nights at eligible IHG, Montage, Pendry, Omni, Virgin, Minor or Pan Pacific hotels."
+        }
+      ]
+    },
+    {
+      "id": "csr-apple-tv",
+      "cardId": "chase-sapphire-reserve",
+      "name": "Apple TV",
+      "shortDescription": "Complimentary Apple TV subscription (about $180 a year)",
+      "creditAmount": 180,
+      "resetFrequency": "annual",
+      "enrollmentRequired": true,
+      "policies": [
+        {
+          "startsOn": "2025-10-26",
+          "newCardStartsOn": "2025-06-23",
+          "allowance": 180,
+          "resetFrequency": "annual",
+          "description": "Complimentary Apple TV subscription (about $180 a year)",
+          "note": "Chase values Apple TV and Apple Music together at $324 a year. Activate by June 22, 2027 for at least 12 months. No statement credit, so log it when your subscription is active.",
+          "sourceUrls": [
+            "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "csr-apple-music",
+      "cardId": "chase-sapphire-reserve",
+      "name": "Apple Music",
+      "shortDescription": "Complimentary Apple Music subscription (about $144 a year)",
+      "creditAmount": 144,
+      "resetFrequency": "annual",
+      "enrollmentRequired": true,
+      "policies": [
+        {
+          "startsOn": "2025-10-26",
+          "newCardStartsOn": "2025-06-23",
+          "allowance": 144,
+          "resetFrequency": "annual",
+          "description": "Complimentary Apple Music subscription (about $144 a year)",
+          "note": "Chase values Apple TV and Apple Music together at $324 a year. Activate by June 22, 2027 for at least 12 months. No statement credit, so log it when your subscription is active.",
+          "sourceUrls": [
+            "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "csr-dashpass",
+      "cardId": "chase-sapphire-reserve",
+      "name": "DashPass",
+      "shortDescription": "Complimentary DashPass membership ($120 value)",
+      "creditAmount": 120,
+      "resetFrequency": "annual",
+      "enrollmentRequired": true,
+      "policies": [
+        {
+          "startsOn": "2024-01-01",
+          "allowance": 120,
+          "resetFrequency": "annual",
+          "description": "Complimentary DashPass membership ($120 value)",
+          "note": "Activate by December 31, 2029. No statement credit, so log it when your membership is active.",
+          "sourceUrls": [
+            "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "csr-lounge",
+      "cardId": "chase-sapphire-reserve",
+      "name": "Lounge Access",
+      "shortDescription": "Priority Pass and Chase Sapphire Lounges, valued at $50 per visit",
+      "creditAmount": 0,
+      "resetFrequency": "annual",
+      "enrollmentRequired": false,
+      "valuePerUse": 50,
+      "policies": [
+        {
+          "startsOn": "2024-01-01",
+          "allowance": 0,
+          "resetFrequency": "annual",
+          "description": "Priority Pass and Chase Sapphire Lounges, valued at $50 per visit",
+          "note": "No statement credit. Log each visit; it counts at an estimated $50 per visit.",
+          "sourceUrls": [
+            "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve"
+          ]
         }
       ]
     }

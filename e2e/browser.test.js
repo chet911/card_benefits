@@ -601,6 +601,20 @@ test.describe('Transaction Import', () => {
     await expect(dialog.getByText('No transactions could be read', { exact: false })).toHaveCount(0);
   });
 
+  test('logs lounge visits by count and values them per visit', async ({ page }) => {
+    await page.getByTitle('Transactions').click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Benefit').selectOption({ label: 'Lounge Access' });
+    await dialog.getByLabel('Date').fill('2026-01-10');
+    await dialog.getByLabel('Visits ($50 each)').fill('2');
+    await dialog.getByRole('button', { name: 'Log usage' }).click();
+    await expect(dialog.getByText('Logged $100.00 for Lounge Access.')).toBeVisible();
+    await dialog.getByLabel('Close').click();
+
+    const lounge = page.locator('.benefit-card', { hasText: 'Lounge Access' }).first();
+    await expect(lounge.getByText('2 · $100 est.')).toBeVisible();
+  });
+
   test('logs a single usage entry by hand and deletes it', async ({ page }) => {
     await page.getByTitle('Transactions').click();
     const dialog = page.getByRole('dialog');

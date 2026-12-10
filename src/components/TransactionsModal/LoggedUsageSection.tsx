@@ -34,6 +34,7 @@ export function LoggedUsageSection({ card, definitions, hasStatement, onChange, 
     () => definitions.filter(d => d.cardId === card.id),
     [definitions, card.id]
   );
+  const selectedPerUse = cardDefinitions.find(d => d.id === benefitId)?.valuePerUse;
   const nameById = useMemo(
     () => Object.fromEntries(cardDefinitions.map(d => [d.id, d.name])),
     [cardDefinitions]
@@ -77,7 +78,8 @@ export function LoggedUsageSection({ card, definitions, hasStatement, onChange, 
 
   const handleAdd = useCallback((event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const value = Math.abs(parseFloat(amount));
+    const perUse = cardDefinitions.find(d => d.id === benefitId)?.valuePerUse;
+    const value = Math.abs(parseFloat(amount)) * (perUse ?? 1);
     if (!benefitId || !date || !value) {
       setMessage({ tone: 'error', text: 'Pick a benefit, a date and an amount.' });
       return;
@@ -93,7 +95,7 @@ export function LoggedUsageSection({ card, definitions, hasStatement, onChange, 
     setAmount('');
     setNote('');
     setMessage({ tone: 'ok', text: `Logged $${entry.amount.toFixed(2)} for ${nameById[benefitId]}.` });
-  }, [amount, benefitId, credits, date, nameById, note, save]);
+  }, [amount, benefitId, cardDefinitions, credits, date, nameById, note, save]);
 
   const handleExport = useCallback(() => {
     const blob = new Blob([manualCreditsToCsv(credits)], { type: 'text/csv' });
@@ -172,8 +174,8 @@ export function LoggedUsageSection({ card, definitions, hasStatement, onChange, 
           <input type="date" value={date} onChange={e => setDate(e.target.value)} className="rounded bg-slate-900 border border-slate-600 p-2" />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-slate-400">Amount ($)</span>
-          <input type="number" min="0" step="0.01" value={amount} onChange={e => setAmount(e.target.value)} className="rounded bg-slate-900 border border-slate-600 p-2" />
+          <span className="text-slate-400">{selectedPerUse ? `Visits ($${selectedPerUse} each)` : 'Amount ($)'}</span>
+          <input type="number" min="0" step={selectedPerUse ? '1' : '0.01'} value={amount} onChange={e => setAmount(e.target.value)} className="rounded bg-slate-900 border border-slate-600 p-2" />
         </label>
         <label className="flex flex-col gap-1">
           <span className="text-slate-400">Note</span>

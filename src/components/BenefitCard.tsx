@@ -68,12 +68,17 @@ function BenefitCardComponent({ benefit, onToggleEnrollment }: BenefitCardProps)
 
       <div>
         <div className="flex justify-between text-sm min-h-5 mb-1" aria-hidden={benefit.excludeFromTotals || undefined}>
-          {!benefit.excludeFromTotals && <>
+          {!benefit.excludeFromTotals && (benefit.valuePerUse ? <>
+          <span className="text-slate-400">Visits in {selectedYear}</span>
+          <span className="text-slate-300">
+            {Math.round(benefit.currentUsed / benefit.valuePerUse)} · ${benefit.currentUsed.toFixed(0)} est.
+          </span>
+          </> : <>
           <span className="text-slate-400">Credits in {selectedYear}</span>
           <span className="text-slate-300">
             ${benefit.currentUsed.toFixed(0)} / ${benefit.creditAmount}
           </span>
-          </>}
+          </>)}
         </div>
         <ProgressBar
           segments={segments}
