@@ -26,7 +26,7 @@ function readmePlugin(): Plugin {
 
     // Center the shields.io badge paragraph
     html = html.replace(
-      /(<p>)(<a href="https:\/\/lg\.github\.io\/use-your-benefits")/,
+      /(<p>)(<a href="https:\/\/chet911\.github\.io\/card_benefits")/,
       '$1<span style="display: block; text-align: center;">$2'
     )
     html = html.replace(
@@ -149,7 +149,7 @@ function readmePlugin(): Plugin {
 }
 
 export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/use-your-benefits/' : '/',
+  base: command === 'build' ? '/card_benefits/' : '/',
   plugins: [react(), readmePlugin()],
   clearScreen: false,
   build: {
