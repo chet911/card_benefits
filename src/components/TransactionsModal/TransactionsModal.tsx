@@ -33,6 +33,11 @@ export function TransactionsModal({
   const [selectedCardId, setSelectedCardId] = useState<string>(cards[0]?.id ?? '');
   const [refreshKey, setRefreshKey] = useState(0);
   const [confirmState, setConfirmState] = useState<ConfirmState>('none');
+  const [incomingUsage, setIncomingUsage] = useState<{ cardId: string; content: string } | null>(null);
+  const handleUsageCsv = useCallback((content: string) => {
+    setIncomingUsage({ cardId: selectedCardId, content });
+  }, [selectedCardId]);
+  const handleIncomingHandled = useCallback(() => setIncomingUsage(null), []);
 
   // Get transaction data for all cards
   // refreshKey forces recomputation when transactions are updated
@@ -194,6 +199,7 @@ export function TransactionsModal({
               transactions={selectedCardData.transactions}
               definitions={definitions}
               onTransactionsUpdate={handleTransactionsUpdate}
+              onUsageCsv={handleUsageCsv}
             />
           )}
           {selectedCard && (
@@ -203,6 +209,8 @@ export function TransactionsModal({
               definitions={definitions}
               hasStatement={selectedHasData}
               onChange={onLoggedUsageChange}
+              incomingCsv={incomingUsage?.cardId === selectedCard.id ? incomingUsage.content : null}
+              onIncomingHandled={handleIncomingHandled}
             />
           )}
         </div>
