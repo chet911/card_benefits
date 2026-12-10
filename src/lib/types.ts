@@ -99,6 +99,9 @@ export interface BenefitDefinition {
   enrollmentRequired: boolean;
   unsupported?: boolean;
   excludeFromTotals?: boolean;
+  // Benefits with no cap or statement credit (lounge visits). Each logged use is worth this many dollars,
+  // and the benefit's value for a year is whatever was logged.
+  valuePerUse?: number;
   resetBasis?: 'calendar' | 'anniversary';
   policies?: BenefitPolicy[];
 }
