@@ -6,7 +6,8 @@
       "annualFeeByYear": {
         "2024": 695,
         "2025": 695,
-        "2026": 895
+        "2026": 895,
+        "2027": 895
       },
       "color": "#006fcf"
     },
@@ -16,7 +17,8 @@
       "annualFeeByYear": {
         "2024": 550,
         "2025": 550,
-        "2026": 795
+        "2026": 795,
+        "2027": 795
       },
       "color": "#117aca"
     }
@@ -47,10 +49,22 @@
           "description": "$300 each half-year for prepaid FHR or Hotel Collection bookings",
           "sourceUrls": [
             "https://global.americanexpress.com/card-benefits/terms/platinum",
-            "https://www.americanexpress.com/en-us/travel/get-inspired/platinum-card-600-dollar-hotel-credit/"
+            "https://www.americanexpress.com/en-us/travel/get-inspired/platinum-card-600-dollar-hotel-credit/",
+            "https://frequentmiler.com/late-fine-hotels-resorts-and-the-hotel-collection-bookings-triggering-new-credit-instead-of-old/"
           ],
           "resetOnChange": true,
           "note": "The Hotel Collection requires at least two consecutive nights."
+        },
+        {
+          "startsOn": "2027-01-01",
+          "allowance": 300,
+          "resetFrequency": "twice-yearly",
+          "description": "$300 each half-year for prepaid FHR or Hotel Collection bookings",
+          "note": "From 2027, Fine Hotels + Resorts and The Hotel Collection bookings both require at least two consecutive nights.",
+          "sourceUrls": [
+            "https://www.americanexpress.com/us/credit-cards/card/platinum/",
+            "https://finance.yahoo.com/personal-finance/credit-cards/article/amex-platinums-benefits-updates-2027-181143354.html"
+          ]
         }
       ]
     },
@@ -70,7 +84,8 @@
           "resetFrequency": "monthly",
           "description": "$200 annually ($15 monthly + $20 in December)",
           "sourceUrls": [
-            "https://global.americanexpress.com/card-benefits/terms/platinum"
+            "https://global.americanexpress.com/card-benefits/terms/platinum",
+            "https://www.americanexpress.com/us/credit-cards/card/platinum/"
           ],
           "monthlyAllowances": [
             15,
@@ -106,7 +121,8 @@
           "description": "$120 annually for Uber One",
           "sourceUrls": [
             "https://global.americanexpress.com/card-benefits/terms/platinum",
-            "https://ir.americanexpress.com/news/investor-relations-news/investor-relations-news-details/2025/Theres-Nothing-Like-Platinum-American-Express-Unveils-Updated-U-S--Consumer-and-Business-Platinum-Cards-Each-with-Over-3500-in-Annual-Value/default.aspx"
+            "https://ir.americanexpress.com/news/investor-relations-news/investor-relations-news-details/2025/Theres-Nothing-Like-Platinum-American-Express-Unveils-Updated-U-S--Consumer-and-Business-Platinum-Cards-Each-with-Over-3500-in-Annual-Value/default.aspx",
+            "https://www.americanexpress.com/us/credit-cards/card/platinum/"
           ]
         }
       ]
@@ -126,7 +142,8 @@
           "resetFrequency": "annual",
           "description": "$200 annually for one selected airline",
           "sourceUrls": [
-            "https://global.americanexpress.com/card-benefits/terms/platinum"
+            "https://global.americanexpress.com/card-benefits/terms/platinum",
+            "https://www.americanexpress.com/us/credit-cards/card/platinum/"
           ]
         }
       ]
@@ -174,7 +191,8 @@
           "description": "$219 annually for CLEAR Plus",
           "sourceUrls": [
             "https://global.americanexpress.com/card-benefits/detail/clear-credit/platinum",
-            "https://upgradedpoints.com/news/clear-plus-membership-price-increase-july-2026/"
+            "https://upgradedpoints.com/news/clear-plus-membership-price-increase-july-2026/",
+            "https://www.americanexpress.com/us/credit-cards/card/platinum/"
           ]
         }
       ]
@@ -195,7 +213,8 @@
           "description": "$400 annually ($100 per quarter)",
           "sourceUrls": [
             "https://global.americanexpress.com/card-benefits/terms/platinum",
-            "https://ir.americanexpress.com/news/investor-relations-news/investor-relations-news-details/2025/Theres-Nothing-Like-Platinum-American-Express-Unveils-Updated-U-S--Consumer-and-Business-Platinum-Cards-Each-with-Over-3500-in-Annual-Value/default.aspx"
+            "https://ir.americanexpress.com/news/investor-relations-news/investor-relations-news-details/2025/Theres-Nothing-Like-Platinum-American-Express-Unveils-Updated-U-S--Consumer-and-Business-Platinum-Cards-Each-with-Over-3500-in-Annual-Value/default.aspx",
+            "https://www.americanexpress.com/us/credit-cards/card/platinum/"
           ]
         }
       ]
@@ -225,7 +244,8 @@
           "description": "$300 annually ($25 monthly)",
           "sourceUrls": [
             "https://global.americanexpress.com/card-benefits/terms/platinum",
-            "https://ir.americanexpress.com/news/investor-relations-news/investor-relations-news-details/2025/Theres-Nothing-Like-Platinum-American-Express-Unveils-Updated-U-S--Consumer-and-Business-Platinum-Cards-Each-with-Over-3500-in-Annual-Value/default.aspx"
+            "https://ir.americanexpress.com/news/investor-relations-news/investor-relations-news-details/2025/Theres-Nothing-Like-Platinum-American-Express-Unveils-Updated-U-S--Consumer-and-Business-Platinum-Cards-Each-with-Over-3500-in-Annual-Value/default.aspx",
+            "https://www.americanexpress.com/us/credit-cards/card/platinum/"
           ]
         }
       ]
@@ -246,7 +266,8 @@
           "description": "$300 annually ($75 per quarter)",
           "sourceUrls": [
             "https://global.americanexpress.com/card-benefits/terms/platinum",
-            "https://ir.americanexpress.com/news/investor-relations-news/investor-relations-news-details/2025/Theres-Nothing-Like-Platinum-American-Express-Unveils-Updated-U-S--Consumer-and-Business-Platinum-Cards-Each-with-Over-3500-in-Annual-Value/default.aspx"
+            "https://ir.americanexpress.com/news/investor-relations-news/investor-relations-news-details/2025/Theres-Nothing-Like-Platinum-American-Express-Unveils-Updated-U-S--Consumer-and-Business-Platinum-Cards-Each-with-Over-3500-in-Annual-Value/default.aspx",
+            "https://www.americanexpress.com/us/credit-cards/card/platinum/"
           ]
         }
       ]
@@ -266,7 +287,8 @@
           "resetFrequency": "monthly",
           "description": "$12.95 monthly plus applicable taxes for Walmart+",
           "sourceUrls": [
-            "https://global.americanexpress.com/card-benefits/terms/platinum"
+            "https://global.americanexpress.com/card-benefits/terms/platinum",
+            "https://www.americanexpress.com/us/credit-cards/card/platinum/"
           ],
           "note": "Monthly membership only. Applicable taxes are also reimbursed. Annual totals exclude taxes."
         }
@@ -287,7 +309,8 @@
           "resetFrequency": "twice-yearly",
           "description": "$50 each half-year through June 2026",
           "sourceUrls": [
-            "https://global.americanexpress.com/card-benefits/view-all/platinum?linknav=en-US-oneAmex-axpSearchResults-2&searchresult=bonus+tracker"
+            "https://www.americanexpress.com/content/dam/amex/en-us/company/press-kits/platinum-refresh/U-S-Consumer-Platinum-Card-Fact-Sheet.pdf",
+            "https://www.nerdwallet.com/travel/news/amex-platinum-saks-credit"
           ],
           "endsOn": "2026-06-30"
         }
@@ -309,7 +332,8 @@
           "description": "$200 annually for an Oura Ring at ouraring.com",
           "sourceUrls": [
             "https://global.americanexpress.com/card-benefits/terms/platinum",
-            "https://ir.americanexpress.com/news/investor-relations-news/investor-relations-news-details/2025/Theres-Nothing-Like-Platinum-American-Express-Unveils-Updated-U-S--Consumer-and-Business-Platinum-Cards-Each-with-Over-3500-in-Annual-Value/default.aspx"
+            "https://ir.americanexpress.com/news/investor-relations-news/investor-relations-news-details/2025/Theres-Nothing-Like-Platinum-American-Express-Unveils-Updated-U-S--Consumer-and-Business-Platinum-Cards-Each-with-Over-3500-in-Annual-Value/default.aspx",
+            "https://www.americanexpress.com/us/credit-cards/card/platinum/"
           ]
         }
       ]
@@ -329,7 +353,8 @@
           "resetFrequency": "annual",
           "description": "$300 annually for an eligible Equinox membership",
           "sourceUrls": [
-            "https://global.americanexpress.com/card-benefits/terms/platinum"
+            "https://global.americanexpress.com/card-benefits/terms/platinum",
+            "https://www.americanexpress.com/content/dam/amex/en-us/company/press-kits/platinum-refresh/U-S-Consumer-Platinum-Card-Fact-Sheet.pdf"
           ]
         }
       ]
@@ -359,7 +384,8 @@
           "resetFrequency": "4-year",
           "description": "$120 Global Entry or up to $85 TSA PreCheck every 4 years",
           "sourceUrls": [
-            "https://global.americanexpress.com/card-benefits/terms/platinum"
+            "https://global.americanexpress.com/card-benefits/terms/platinum",
+            "https://www.americanexpress.com/us/credit-cards/card/platinum/"
           ],
           "tsaAllowance": 85
         }

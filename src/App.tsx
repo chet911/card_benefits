@@ -10,6 +10,8 @@ import { saveCardTransactions, getCardTransactionDateRange, updateUserState, upd
 
 const TransactionsModal = lazy(() => import('./components/TransactionsModal/TransactionsModal').then(m => ({ default: m.TransactionsModal })));
 
+const YEARS = [2024, 2025, 2026, 2027];
+
 function App() {
   const userData = useUserBenefitsStore();
   const [cards, setCards] = useState<CreditCard[]>([]);
@@ -17,7 +19,7 @@ function App() {
   const [benefits, setBenefits] = useState<Benefit[]>([]);
   const [allBenefits, setAllBenefits] = useState<Benefit[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
-  const [selectedYear, setSelectedYear] = useState(2026);
+  const [selectedYear, setSelectedYear] = useState(() => Math.min(Math.max(new Date().getFullYear(), YEARS[0]), YEARS[YEARS.length - 1]));
   const [error, setError] = useState<string | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [transactionsModalOpen, setTransactionsModalOpen] = useState(false);
@@ -195,7 +197,7 @@ function App() {
               </h1>
               <div className="flex items-center gap-2">
                 <div className="flex rounded-lg border border-slate-700 overflow-hidden">
-                  {[2024, 2025, 2026].map(year => (
+                  {YEARS.map(year => (
                     <button
                       key={year}
                       onClick={() => handleYearSelect(year)}
