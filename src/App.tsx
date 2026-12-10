@@ -254,7 +254,7 @@ function App() {
               </a>
               {/* GitHub icon */}
               <a
-                href="https://github.com/lg/use-your-benefits"
+                href="https://github.com/chet911/card_benefits"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 hover:bg-slate-700 rounded-lg text-slate-400 hover:text-white transition-colors"

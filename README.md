@@ -4,7 +4,7 @@
 
 A fully static web application to track credit card benefits for Amex Platinum and Chase Sapphire Reserve. Import your CSV statements from Amex and Chase to automatically track benefit usage. All data is stored locally in your browser and never sent to any servers.
 
-[![Try it live](https://img.shields.io/badge/Try_it_live-lg.github.io-10b981?style=for-the-badge&logo=github)](https://lg.github.io/use-your-benefits)
+[![Try it live](https://img.shields.io/badge/Try_it_live-chet911.github.io-10b981?style=for-the-badge&logo=github)](https://chet911.github.io/card_benefits)
 
 ## Features
 
