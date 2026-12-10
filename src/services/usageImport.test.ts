@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'bun:test';
 import type { BenefitDefinition } from '@lib/types';
-import { parseUsageCsv, groupManualCreditsByBenefit, manualCreditsToCsv } from './usageImport';
+import { isUsageCsv, parseUsageCsv, groupManualCreditsByBenefit, manualCreditsToCsv } from './usageImport';
 
 function def(id: string, name: string, cardId = 'amex-platinum'): BenefitDefinition {
   return { id, cardId, name, shortDescription: '', creditAmount: 100, resetFrequency: 'annual', enrollmentRequired: false };
@@ -65,5 +65,13 @@ describe('manualCreditsToCsv', () => {
     const result = parseUsageCsv(csv, 'amex-platinum', definitions);
     expect(result.credits[0].note).toBe('a, "b"');
     expect(result.credits[0].amount).toBe(100);
+  });
+});
+
+describe('isUsageCsv', () => {
+  it('spots a usage header and ignores statement exports', () => {
+    expect(isUsageCsv('\uFEFFdate,benefit,amount,note\n2026-01-15,Resy,100,\n')).toBe(true);
+    expect(isUsageCsv('"Date","Benefit","Amount"\r\n')).toBe(true);
+    expect(isUsageCsv('Date,Description,Amount,Extended Details\n')).toBe(false);
   });
 });

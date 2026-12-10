@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, type ChangeEvent, type FormEvent } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef, type ChangeEvent, type FormEvent } from 'react';
 import type { BenefitDefinition, CreditCard, ManualCredit } from '@lib/types';
 import { formatDate } from '@lib/utils';
 import { getManualCredits, saveManualCredits } from '../../storage/userBenefits';
@@ -14,9 +14,12 @@ interface LoggedUsageSectionProps {
   definitions: BenefitDefinition[];
   hasStatement: boolean;
   onChange: () => void;
+  // A usage CSV dropped on the statement import area, handed over to import here.
+  incomingCsv?: string | null;
+  onIncomingHandled?: () => void;
 }
 
-export function LoggedUsageSection({ card, definitions, hasStatement, onChange }: LoggedUsageSectionProps) {
+export function LoggedUsageSection({ card, definitions, hasStatement, onChange, incomingCsv, onIncomingHandled }: LoggedUsageSectionProps) {
   const [credits, setCredits] = useState<ManualCredit[]>(() => getManualCredits(card.id));
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
@@ -25,6 +28,7 @@ export function LoggedUsageSection({ card, definitions, hasStatement, onChange }
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
 
   const cardDefinitions = useMemo(
     () => definitions.filter(d => d.cardId === card.id),
@@ -41,14 +45,11 @@ export function LoggedUsageSection({ card, definitions, hasStatement, onChange }
     onChange();
   }, [card.id, onChange]);
 
-  const handleImport = useCallback(async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
+  const importContent = useCallback((content: string) => {
     setMessage(null);
     setErrors([]);
 
-    const result = parseUsageCsv(await file.text(), card.id, definitions);
+    const result = parseUsageCsv(content, card.id, definitions);
     setErrors(result.errors);
     if (result.credits.length === 0) {
       setMessage({ tone: 'error', text: 'No usage rows could be imported from this file.' });
@@ -60,6 +61,19 @@ export function LoggedUsageSection({ card, definitions, hasStatement, onChange }
       text: `Imported ${result.credits.length} logged credits. This replaced any usage logged earlier for ${card.name}.`,
     });
   }, [card.id, card.name, definitions, save]);
+
+  const handleImport = useCallback(async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (file) importContent(await file.text());
+  }, [importContent]);
+
+  useEffect(() => {
+    if (!incomingCsv) return;
+    importContent(incomingCsv);
+    onIncomingHandled?.();
+    sectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }, [incomingCsv, importContent, onIncomingHandled]);
 
   const handleAdd = useCallback((event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -97,7 +111,7 @@ export function LoggedUsageSection({ card, definitions, hasStatement, onChange }
   );
 
   return (
-    <section className="mt-6 pt-4 border-t border-slate-700" aria-labelledby={`logged-usage-${card.id}`}>
+    <section ref={sectionRef} className="mt-6 pt-4 border-t border-slate-700" aria-labelledby={`logged-usage-${card.id}`}>
       <h3 id={`logged-usage-${card.id}`} className="text-lg font-semibold">Logged usage</h3>
       <p className="text-sm text-slate-400 mt-1">
         Usage you track yourself counts toward each benefit like a statement credit.

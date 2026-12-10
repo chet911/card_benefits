@@ -592,6 +592,15 @@ test.describe('Transaction Import', () => {
     await expect(page.getByText('$175 captured', { exact: false }).first()).toBeVisible();
   });
 
+  test('a usage CSV dropped on the statement import goes to logged usage', async ({ page }) => {
+    await page.getByTitle('Transactions').click();
+    const dialog = page.getByRole('dialog');
+    await dialog.locator('input[type="file"]').first().setInputFiles(amexUsageCsv);
+
+    await expect(dialog.getByText('Imported 2 logged credits.', { exact: false })).toBeVisible();
+    await expect(dialog.getByText('No transactions could be read', { exact: false })).toHaveCount(0);
+  });
+
   test('logs a single usage entry by hand and deletes it', async ({ page }) => {
     await page.getByTitle('Transactions').click();
     const dialog = page.getByRole('dialog');

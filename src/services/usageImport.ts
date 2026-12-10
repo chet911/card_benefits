@@ -23,6 +23,13 @@ function parseUsageDate(value: string): Date | null {
   return parseDate(value.trim());
 }
 
+/** True when the CSV's first row is a usage header (date, benefit and amount columns). */
+export function isUsageCsv(content: string): boolean {
+  const firstLine = content.replace(/^\uFEFF/, '').split(/\r?\n/, 1)[0] ?? '';
+  const header = firstLine.split(',').map(cell => cell.trim().replace(/^"|"$/g, '').toLowerCase());
+  return ['date', 'benefit', 'amount'].every(name => header.includes(name));
+}
+
 /** Find a card's benefit by its ID or its display name (case and punctuation ignored). */
 export function findBenefit(
   value: string,

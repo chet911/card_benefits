@@ -8,6 +8,7 @@ import {
 import type { StoredTransaction, BenefitDefinition, CreditCard } from '@lib/types';
 import { parseStatement, extractCredits, AMEX_CONFIG, CHASE_CONFIG } from '../../services/statementParser';
 import { DownloadInstructions } from './DownloadInstructions';
+import { isUsageCsv } from '../../services/usageImport';
 import { TransactionTable } from './TransactionTable';
 
 interface CardTransactionsTabProps {
@@ -15,6 +16,7 @@ interface CardTransactionsTabProps {
   transactions: StoredTransaction[];
   definitions: BenefitDefinition[];
   onTransactionsUpdate: (transactions: StoredTransaction[]) => void;
+  onUsageCsv: (content: string) => void;
 }
 
 export function CardTransactionsTab({
@@ -22,6 +24,7 @@ export function CardTransactionsTab({
   transactions,
   definitions,
   onTransactionsUpdate,
+  onUsageCsv,
 }: CardTransactionsTabProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,6 +54,12 @@ export function CardTransactionsTab({
 
       try {
         const content = await file.text();
+
+        // A usage CSV (date,benefit,amount,note) dropped here goes to logged usage.
+        if (isUsageCsv(content)) {
+          onUsageCsv(content);
+          return;
+        }
 
         // Determine card type and config
         if (!isChase && !isAmex) {
@@ -85,7 +94,7 @@ export function CardTransactionsTab({
         setError(`Failed to parse CSV: ${(err as Error).message}`);
       }
     },
-    [isChase, isAmex, onTransactionsUpdate]
+    [isChase, isAmex, onTransactionsUpdate, onUsageCsv]
   );
 
   const handleDragOver = useCallback((e: DragEvent<HTMLDivElement>) => {
@@ -162,7 +171,7 @@ export function CardTransactionsTab({
             </svg>
           </div>
           <p className="text-slate-300 mb-2">
-            Drag and drop your CSV file here
+            Drag and drop your statement CSV here
           </p>
           <p className="text-slate-500 text-sm mb-4">or</p>
           <label className="btn-primary cursor-pointer">
