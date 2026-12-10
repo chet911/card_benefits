@@ -1,9 +1,22 @@
 // Shared types used by both backend and frontend
 
+export interface AdditionalCardFee {
+  label: string;
+  perCard: number;
+  legacy?: {
+    fee: number;
+    cardsIncluded: number;
+    description: string;
+  };
+  note?: string;
+  sourceUrls: string[];
+}
+
 export interface CreditCard {
   id: string;
   name: string;
   annualFeeByYear: Record<string, number>;
+  additionalCardFee?: AdditionalCardFee;
   color: string;
 }
 
@@ -54,6 +67,8 @@ export interface BenefitUserState {
 export interface CardSettings {
   newCardDuringRefresh?: boolean;
   hidden?: boolean;
+  additionalCards?: number;
+  legacyAdditionalCardFee?: boolean;
 }
 
 export type ResetFrequency = 'annual' | 'twice-yearly' | 'quarterly' | 'monthly' | '4-year';
@@ -148,6 +163,8 @@ export interface CardYearValue {
   year: number;
   captured: number;
   fee: number;
+  baseFee: number;
+  additionalCardsFee: number;
   net: number;
   maxValue: number;
 }

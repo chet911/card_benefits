@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test';
-import { calculateStats, summarizeCardYear, buildBenefitUsageSnapshot, buildProgressSegments } from './utils';
+import { calculateStats, summarizeCardYear, getAdditionalCardsFee, buildBenefitUsageSnapshot, buildProgressSegments } from './utils';
 import type { Benefit, BenefitDefinition, StoredTransaction } from './types';
 
 function createBenefit(overrides: Partial<Benefit> = {}): Benefit {
@@ -626,5 +626,39 @@ describe('summarizeCardYear', () => {
     expect(summary.captured).toBe(40);
     expect(summary.fee).toBe(0);
     expect(summary.net).toBe(40);
+  });
+});
+
+describe('getAdditionalCardsFee', () => {
+  const card = {
+    id: 'amex-platinum', name: 'Platinum', color: '#000', annualFeeByYear: { '2026': 895 },
+    additionalCardFee: {
+      label: 'Additional Platinum Cards', perCard: 195, sourceUrls: [],
+      legacy: { fee: 175, cardsIncluded: 3, description: '' },
+    },
+  };
+
+  it('charges per card by default', () => {
+    expect(getAdditionalCardsFee(card, { additionalCards: 0 })).toBe(0);
+    expect(getAdditionalCardsFee(card, { additionalCards: 1 })).toBe(195);
+    expect(getAdditionalCardsFee(card, { additionalCards: 2 })).toBe(390);
+  });
+
+  it('uses legacy group pricing when selected', () => {
+    expect(getAdditionalCardsFee(card, { additionalCards: 1, legacyAdditionalCardFee: true })).toBe(175);
+    expect(getAdditionalCardsFee(card, { additionalCards: 3, legacyAdditionalCardFee: true })).toBe(175);
+    expect(getAdditionalCardsFee(card, { additionalCards: 5, legacyAdditionalCardFee: true })).toBe(525);
+  });
+
+  it('adds the fee to the yearly summary', () => {
+    const summary = summarizeCardYear(card, [], 2026, new Date('2026-06-01T00:00:00Z'), { additionalCards: 1 });
+    expect(summary.baseFee).toBe(895);
+    expect(summary.additionalCardsFee).toBe(195);
+    expect(summary.fee).toBe(1090);
+    expect(summary.net).toBe(-1090);
+  });
+
+  it('is zero for cards without additional card rules', () => {
+    expect(getAdditionalCardsFee({ ...card, additionalCardFee: undefined }, { additionalCards: 2 })).toBe(0);
   });
 });

@@ -150,8 +150,8 @@ function App() {
   );
 
   const yearValues = useMemo<CardYearValue[]>(() => visibleCards.flatMap(card =>
-    YEARS.map(year => summarizeCardYear(card, benefitsByYear[year] ?? [], year))
-  ), [visibleCards, benefitsByYear]);
+    YEARS.map(year => summarizeCardYear(card, benefitsByYear[year] ?? [], year, undefined, userData.cardSettings?.[card.id]))
+  ), [visibleCards, benefitsByYear, userData.cardSettings]);
 
   const handleToggleCardHidden = useCallback((cardId: string) => {
     updateCardSettings(cardId, { hidden: !hiddenCardIds.has(cardId) });
