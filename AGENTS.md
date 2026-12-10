@@ -151,7 +151,7 @@ User data is stored under the key `use-your-benefits`. Calculated amounts and st
       annualResetDate?: string;
     }
   },
-  cardSettings?: Record<string, { newCardDuringRefresh?: boolean }>,
+  cardSettings?: Record<string, { newCardDuringRefresh?: boolean; hidden?: boolean }>,
   cardTransactions?: Record<string, { transactions: StoredTransaction[]; importedAt: string }>
 }
 ```

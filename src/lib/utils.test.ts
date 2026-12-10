@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test';
-import { calculateStats, buildBenefitUsageSnapshot, buildProgressSegments } from './utils';
+import { calculateStats, summarizeCardYear, buildBenefitUsageSnapshot, buildProgressSegments } from './utils';
 import type { Benefit, BenefitDefinition, StoredTransaction } from './types';
 
 function createBenefit(overrides: Partial<Benefit> = {}): Benefit {
@@ -596,5 +596,35 @@ describe('calculateStats', () => {
       expect(stats.pendingCount).toBe(0);
       expect(stats.missedCount).toBe(0);
     });
+  });
+});
+
+describe('summarizeCardYear', () => {
+  const card = { id: 'test-card', name: 'Test', annualFeeByYear: { '2025': 695 }, color: '#000' };
+  const now = new Date('2025-12-31T00:00:00Z');
+
+  it('compares captured value with the annual fee', () => {
+    const benefits = [
+      createBenefit({ id: 'a', creditAmount: 300, currentUsed: 300, status: 'completed' }),
+      createBenefit({ id: 'b', creditAmount: 200, currentUsed: 50 }),
+      createBenefit({ id: 'c', cardId: 'other-card', creditAmount: 500, currentUsed: 500 }),
+    ];
+    const summary = summarizeCardYear(card, benefits, 2025, now);
+    expect(summary.captured).toBe(350);
+    expect(summary.fee).toBe(695);
+    expect(summary.net).toBe(-345);
+    expect(summary.maxValue).toBe(500);
+  });
+
+  it('skips ignored and excluded benefits and uses a zero fee for unknown years', () => {
+    const benefits = [
+      createBenefit({ id: 'a', creditAmount: 100, currentUsed: 100, ignored: true }),
+      createBenefit({ id: 'b', creditAmount: 100, currentUsed: 100, excludeFromTotals: true }),
+      createBenefit({ id: 'c', creditAmount: 100, currentUsed: 40 }),
+    ];
+    const summary = summarizeCardYear(card, benefits, 2024, now);
+    expect(summary.captured).toBe(40);
+    expect(summary.fee).toBe(0);
+    expect(summary.net).toBe(40);
   });
 });

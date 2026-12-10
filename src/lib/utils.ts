@@ -1,6 +1,6 @@
 // Shared utility functions used by both backend and frontend
 
-import type { Benefit, Stats, CreditCard, ProgressSegment, BenefitPeriod } from './types';
+import type { Benefit, Stats, CreditCard, CardYearValue, ProgressSegment, BenefitPeriod } from './types';
 
 export function formatDate(input: string | Date, options?: { includeYear?: boolean }): string {
   const date = typeof input === 'string' ? new Date(input) : input;
@@ -78,6 +78,19 @@ export function getAnnualFee(card: CreditCard, year: number): number {
 
 export function getTotalAnnualFee(cards: CreditCard[], year: number): number {
   return cards.reduce((sum, card) => sum + getAnnualFee(card, year), 0);
+}
+
+export function summarizeCardYear(card: CreditCard, benefits: Benefit[], year: number, now = new Date()): CardYearValue {
+  const stats = calculateStats(benefits.filter(benefit => benefit.cardId === card.id), year, now);
+  const fee = getAnnualFee(card, year);
+  return {
+    cardId: card.id,
+    year,
+    captured: stats.usedValue,
+    fee,
+    net: Math.round((stats.usedValue - fee) * 100) / 100,
+    maxValue: stats.totalValue,
+  };
 }
 
 export function calculateStats(benefits: Benefit[], year?: number, now = new Date()): Stats {

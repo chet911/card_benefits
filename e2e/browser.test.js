@@ -28,6 +28,40 @@ test.describe('Dashboard', () => {
     await expect(page.locator('text=Total Value')).toBeVisible();
   });
 
+  test('value summary compares captured credits with the annual fee', async ({ page }) => {
+    await page.evaluate(() => {
+      localStorage.setItem('use-your-benefits', JSON.stringify({
+        benefits: { 'amex-uber-one': { enrolled: true, ignored: false } },
+        cardTransactions: {
+          'amex-platinum': {
+            transactions: [
+              { date: '2026-01-10T00:00:00.000Z', description: 'Platinum Uber One Credit', amount: -120 },
+            ],
+            importedAt: new Date().toISOString(),
+          },
+        },
+      }));
+    });
+    await page.reload();
+
+    const summary = page.locator('section[aria-labelledby="value-summary-title"]');
+    await expect(summary.getByRole('heading', { name: 'Value captured vs annual fee, 2026 so far' })).toBeVisible();
+    await expect(summary.getByText('$120 captured', { exact: false }).first()).toBeVisible();
+    await expect(summary.getByText('$775 to break even').first()).toBeVisible();
+    await expect(summary.getByRole('row', { name: /2024/ }).first()).toBeVisible();
+  });
+
+  test('hiding a card removes it from the dashboard and persists', async ({ page }) => {
+    await expect(page.getByRole('heading', { name: 'Chase Sapphire Reserve' })).toBeVisible();
+    await page.getByRole('button', { name: 'Chase Sapphire Reserve' }).click();
+    await expect(page.getByRole('heading', { name: 'Chase Sapphire Reserve' })).toHaveCount(0);
+    await expect(page.getByText('Used ($895 fee)')).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Chase Sapphire Reserve' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Chase Sapphire Reserve' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
   test('shows all benefits', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Uber Cash' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Saks Fifth Avenue' })).toBeVisible();
@@ -516,7 +550,7 @@ test.describe('Transaction Import', () => {
     await page.getByTitle('Transactions').click();
     await expect(page.getByRole('dialog')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Chase Sapphire Reserve' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Chase Sapphire Reserve' }).click();
     await page.locator('input[type="file"]').setInputFiles(chaseNoCreditsCsv);
 
     await expect(page.getByText('Imported successfully, but no statement credits were found in this CSV.')).toBeVisible();
