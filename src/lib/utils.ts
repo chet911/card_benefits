@@ -1,6 +1,6 @@
 // Shared utility functions used by both backend and frontend
 
-import type { Benefit, Stats, CreditCard, CardYearValue, ProgressSegment, BenefitPeriod } from './types';
+import type { Benefit, Stats, CreditCard, CardSettings, CardYearValue, ProgressSegment, BenefitPeriod } from './types';
 
 export function formatDate(input: string | Date, options?: { includeYear?: boolean }): string {
   const date = typeof input === 'string' ? new Date(input) : input;
@@ -76,18 +76,39 @@ export function getAnnualFee(card: CreditCard, year: number): number {
   return card.annualFeeByYear[year.toString()] ?? 0;
 }
 
-export function getTotalAnnualFee(cards: CreditCard[], year: number): number {
-  return cards.reduce((sum, card) => sum + getAnnualFee(card, year), 0);
+/** Yearly fee for authorized user cards, from the card's fee rules and the user's settings. */
+export function getAdditionalCardsFee(card: CreditCard, settings?: CardSettings): number {
+  const count = Math.max(0, Math.floor(settings?.additionalCards ?? 0));
+  const rules = card.additionalCardFee;
+  if (!rules || count === 0) return 0;
+  if (settings?.legacyAdditionalCardFee && rules.legacy) {
+    const { fee, cardsIncluded } = rules.legacy;
+    return fee + Math.max(0, count - cardsIncluded) * fee;
+  }
+  return count * rules.perCard;
 }
 
-export function summarizeCardYear(card: CreditCard, benefits: Benefit[], year: number, now = new Date()): CardYearValue {
+/** Annual fee plus any authorized user card fees. */
+export function getTotalCardFee(card: CreditCard, year: number, settings?: CardSettings): number {
+  return getAnnualFee(card, year) + getAdditionalCardsFee(card, settings);
+}
+
+export function getTotalAnnualFee(cards: CreditCard[], year: number, cardSettings: Record<string, CardSettings> = {}): number {
+  return cards.reduce((sum, card) => sum + getTotalCardFee(card, year, cardSettings[card.id]), 0);
+}
+
+export function summarizeCardYear(card: CreditCard, benefits: Benefit[], year: number, now = new Date(), settings?: CardSettings): CardYearValue {
   const stats = calculateStats(benefits.filter(benefit => benefit.cardId === card.id), year, now);
-  const fee = getAnnualFee(card, year);
+  const baseFee = getAnnualFee(card, year);
+  const additionalCardsFee = getAdditionalCardsFee(card, settings);
+  const fee = baseFee + additionalCardsFee;
   return {
     cardId: card.id,
     year,
     captured: stats.usedValue,
     fee,
+    baseFee,
+    additionalCardsFee,
     net: Math.round((stats.usedValue - fee) * 100) / 100,
     maxValue: stats.totalValue,
   };
