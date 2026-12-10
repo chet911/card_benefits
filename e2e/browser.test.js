@@ -64,6 +64,13 @@ test.describe('Dashboard', () => {
     await expect(page.getByText('+ $175 for 1 additional card = $1070')).toBeVisible();
   });
 
+  test('Chase authorized users use the fee for the selected year', async ({ page }) => {
+    await page.getByRole('spinbutton', { name: 'Authorized users' }).fill('1');
+    await expect(page.getByText('+ $195 for 1 additional card = $990')).toBeVisible();
+    await page.getByRole('button', { name: '2025', exact: true }).click();
+    await expect(page.getByText('+ $75 for 1 additional card = $625')).toBeVisible();
+  });
+
   test('hiding a card removes it from the dashboard and persists', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Chase Sapphire Reserve' })).toBeVisible();
     await page.getByRole('button', { name: 'Chase Sapphire Reserve' }).click();

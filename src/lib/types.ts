@@ -3,6 +3,7 @@
 export interface AdditionalCardFee {
   label: string;
   perCard: number;
+  perCardByYear?: Record<string, number>;
   legacy?: {
     fee: number;
     cardsIncluded: number;
