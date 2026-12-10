@@ -9,6 +9,7 @@ import type { CreditCard, BenefitDefinition, StoredTransaction } from '@lib/type
 import { getCardTransactions, clearCardTransactions, getCardTransactionDateRange } from '../../storage/userBenefits';
 import { formatDateRange } from '@lib/utils';
 import { CardTransactionsTab } from './CardTransactionsTab';
+import { LoggedUsageSection } from './LoggedUsageSection';
 
 type ConfirmState = 'none' | 'confirming';
 
@@ -18,6 +19,7 @@ interface TransactionsModalProps {
   definitions: BenefitDefinition[];
   onClose: () => void;
   onTransactionsUpdate: (cardId: string, transactions: StoredTransaction[]) => void;
+  onLoggedUsageChange: () => void;
 }
 
 export function TransactionsModal({
@@ -26,6 +28,7 @@ export function TransactionsModal({
   definitions,
   onClose,
   onTransactionsUpdate,
+  onLoggedUsageChange,
 }: TransactionsModalProps) {
   const [selectedCardId, setSelectedCardId] = useState<string>(cards[0]?.id ?? '');
   const [refreshKey, setRefreshKey] = useState(0);
@@ -191,6 +194,15 @@ export function TransactionsModal({
               transactions={selectedCardData.transactions}
               definitions={definitions}
               onTransactionsUpdate={handleTransactionsUpdate}
+            />
+          )}
+          {selectedCard && (
+            <LoggedUsageSection
+              key={selectedCard.id}
+              card={selectedCard}
+              definitions={definitions}
+              hasStatement={selectedHasData}
+              onChange={onLoggedUsageChange}
             />
           )}
         </div>

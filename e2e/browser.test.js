@@ -4,6 +4,7 @@ import { test, expect } from '@playwright/test';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const chaseNoCreditsCsv = path.join(__dirname, 'fixtures', 'chase-no-credits.csv');
+const amexUsageCsv = path.join(__dirname, 'fixtures', 'amex-usage.csv');
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-01-15T12:00:00Z'));
@@ -564,11 +565,37 @@ test.describe('Transaction Import', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
 
     await page.getByRole('dialog').getByRole('button', { name: 'Chase Sapphire Reserve' }).click();
-    await page.locator('input[type="file"]').setInputFiles(chaseNoCreditsCsv);
+    await page.locator('input[type="file"]').first().setInputFiles(chaseNoCreditsCsv);
 
     await expect(page.getByText('Imported successfully, but no statement credits were found in this CSV.')).toBeVisible();
     await expect(page.getByText('TESLA')).toBeVisible();
     await expect(page.getByText('WAYMO')).toBeVisible();
+  });
+
+  test('imports a usage CSV as logged usage and counts it toward benefits', async ({ page }) => {
+    await page.getByTitle('Transactions').click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Import usage CSV').setInputFiles(amexUsageCsv);
+
+    await expect(dialog.getByText('Imported 2 logged credits.', { exact: false })).toBeVisible();
+    await expect(dialog.getByRole('cell', { name: 'Dinner' })).toBeVisible();
+    await dialog.getByLabel('Close').click();
+
+    await expect(page.getByRole('button', { name: '2 logged entries' })).toBeVisible();
+    await expect(page.getByText('$175 captured', { exact: false }).first()).toBeVisible();
+  });
+
+  test('logs a single usage entry by hand and deletes it', async ({ page }) => {
+    await page.getByTitle('Transactions').click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Benefit').selectOption({ label: 'Resy' });
+    await dialog.getByLabel('Date').fill('2026-01-10');
+    await dialog.getByLabel('Amount ($)').fill('50');
+    await dialog.getByRole('button', { name: 'Log usage' }).click();
+
+    await expect(dialog.getByText('Logged $50.00 for Resy.')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Delete Resy on 2026-01-10' }).click();
+    await expect(dialog.getByRole('button', { name: 'Delete Resy on 2026-01-10' })).toHaveCount(0);
   });
 });
 

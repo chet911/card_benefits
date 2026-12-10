@@ -34,19 +34,22 @@ function CardHeaderComponent({ card, stats, allBenefits, selectedYear, onUpdateB
   }, [onUpdateBenefit]);
 
   // Transaction status pill (clickable to open data manager)
+  const loggedCount = transactionStatus?.loggedCount ?? 0;
+  const hasAnyData = Boolean(transactionStatus?.dateRange) || loggedCount > 0;
+  const loggedLabel = `${loggedCount} logged ${loggedCount === 1 ? 'entry' : 'entries'}`;
   const transactionPill = (
     <button
       onClick={onOpenTransactions}
       className={`px-2 py-0.5 text-xs font-medium rounded-full transition-colors cursor-pointer ${
-        transactionStatus?.dateRange
+        hasAnyData
           ? 'border border-slate-500 text-slate-400 hover:border-slate-400 hover:text-slate-300'
           : 'bg-red-500 text-white hover:bg-red-600'
       }`}
       title="Manage transaction data"
     >
       {transactionStatus?.dateRange
-        ? `Imported: ${formatDateRange(transactionStatus.dateRange.min, transactionStatus.dateRange.max)}`
-        : 'No transaction data'}
+        ? `Imported: ${formatDateRange(transactionStatus.dateRange.min, transactionStatus.dateRange.max)}${loggedCount > 0 ? ` + ${loggedLabel}` : ''}`
+        : loggedCount > 0 ? loggedLabel : 'No transaction data'}
     </button>
   );
 

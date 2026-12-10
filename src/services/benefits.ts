@@ -14,8 +14,11 @@ import {
   getDefaultUserState,
   getUserBenefitsData,
   getCardTransactions,
+  getCardTransactionDateRange,
+  getManualCredits,
   updateUserState,
 } from '../storage/userBenefits';
+import { groupManualCreditsByBenefit } from './usageImport';
 import { getMatchedCredits, groupMatchedCreditsByBenefit } from './benefitMatcher';
 import { inferAirlineSelection } from './airlineSelection';
 
@@ -65,7 +68,11 @@ function deriveBenefitTransactions(
   allDefinitions: BenefitDefinition[]
 ): StoredTransaction[] {
   const matchedByBenefit = getMatchedTransactions(cardId, allDefinitions);
-  return matchedByBenefit[benefitId] ?? [];
+  const logged = groupManualCreditsByBenefit(
+    getManualCredits(cardId).filter(credit => credit.benefitId === benefitId),
+    getCardTransactionDateRange(cardId)
+  );
+  return [...(matchedByBenefit[benefitId] ?? []), ...(logged[benefitId] ?? [])];
 }
 
 function mergeBenefit(
