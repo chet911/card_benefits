@@ -33,6 +33,19 @@
         "2026": 795,
         "2027": 795
       },
+      "additionalCardFee": {
+        "label": "Authorized users",
+        "perCard": 195,
+        "perCardByYear": {
+          "2024": 75,
+          "2025": 75
+        },
+        "note": "Was $75 each. $195 for cards approved on or after Jun 23, 2025, and for existing cards at the first anniversary after Oct 26, 2025.",
+        "sourceUrls": [
+          "https://media.chase.com/news/the-most-rewarding-cards-are-here",
+          "https://thepointsguy.com/news/chase-sapphire-reserve-refresh-2025"
+        ]
+      },
       "color": "#117aca"
     }
   ],

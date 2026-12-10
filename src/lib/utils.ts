@@ -77,7 +77,13 @@ export function getAnnualFee(card: CreditCard, year: number): number {
 }
 
 /** Yearly fee for authorized user cards, from the card's fee rules and the user's settings. */
-export function getAdditionalCardsFee(card: CreditCard, settings?: CardSettings): number {
+export function getAdditionalCardPrice(card: CreditCard, year: number): number {
+  const rules = card.additionalCardFee;
+  if (!rules) return 0;
+  return rules.perCardByYear?.[year.toString()] ?? rules.perCard;
+}
+
+export function getAdditionalCardsFee(card: CreditCard, year: number, settings?: CardSettings): number {
   const count = Math.max(0, Math.floor(settings?.additionalCards ?? 0));
   const rules = card.additionalCardFee;
   if (!rules || count === 0) return 0;
@@ -85,12 +91,12 @@ export function getAdditionalCardsFee(card: CreditCard, settings?: CardSettings)
     const { fee, cardsIncluded } = rules.legacy;
     return fee + Math.max(0, count - cardsIncluded) * fee;
   }
-  return count * rules.perCard;
+  return count * getAdditionalCardPrice(card, year);
 }
 
 /** Annual fee plus any authorized user card fees. */
 export function getTotalCardFee(card: CreditCard, year: number, settings?: CardSettings): number {
-  return getAnnualFee(card, year) + getAdditionalCardsFee(card, settings);
+  return getAnnualFee(card, year) + getAdditionalCardsFee(card, year, settings);
 }
 
 export function getTotalAnnualFee(cards: CreditCard[], year: number, cardSettings: Record<string, CardSettings> = {}): number {
@@ -100,7 +106,7 @@ export function getTotalAnnualFee(cards: CreditCard[], year: number, cardSetting
 export function summarizeCardYear(card: CreditCard, benefits: Benefit[], year: number, now = new Date(), settings?: CardSettings): CardYearValue {
   const stats = calculateStats(benefits.filter(benefit => benefit.cardId === card.id), year, now);
   const baseFee = getAnnualFee(card, year);
-  const additionalCardsFee = getAdditionalCardsFee(card, settings);
+  const additionalCardsFee = getAdditionalCardsFee(card, year, settings);
   const fee = baseFee + additionalCardsFee;
   return {
     cardId: card.id,

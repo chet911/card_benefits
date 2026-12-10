@@ -639,15 +639,15 @@ describe('getAdditionalCardsFee', () => {
   };
 
   it('charges per card by default', () => {
-    expect(getAdditionalCardsFee(card, { additionalCards: 0 })).toBe(0);
-    expect(getAdditionalCardsFee(card, { additionalCards: 1 })).toBe(195);
-    expect(getAdditionalCardsFee(card, { additionalCards: 2 })).toBe(390);
+    expect(getAdditionalCardsFee(card, 2026, { additionalCards: 0 })).toBe(0);
+    expect(getAdditionalCardsFee(card, 2026, { additionalCards: 1 })).toBe(195);
+    expect(getAdditionalCardsFee(card, 2026, { additionalCards: 2 })).toBe(390);
   });
 
   it('uses legacy group pricing when selected', () => {
-    expect(getAdditionalCardsFee(card, { additionalCards: 1, legacyAdditionalCardFee: true })).toBe(175);
-    expect(getAdditionalCardsFee(card, { additionalCards: 3, legacyAdditionalCardFee: true })).toBe(175);
-    expect(getAdditionalCardsFee(card, { additionalCards: 5, legacyAdditionalCardFee: true })).toBe(525);
+    expect(getAdditionalCardsFee(card, 2026, { additionalCards: 1, legacyAdditionalCardFee: true })).toBe(175);
+    expect(getAdditionalCardsFee(card, 2026, { additionalCards: 3, legacyAdditionalCardFee: true })).toBe(175);
+    expect(getAdditionalCardsFee(card, 2026, { additionalCards: 5, legacyAdditionalCardFee: true })).toBe(525);
   });
 
   it('adds the fee to the yearly summary', () => {
@@ -659,6 +659,18 @@ describe('getAdditionalCardsFee', () => {
   });
 
   it('is zero for cards without additional card rules', () => {
-    expect(getAdditionalCardsFee({ ...card, additionalCardFee: undefined }, { additionalCards: 2 })).toBe(0);
+    expect(getAdditionalCardsFee({ ...card, additionalCardFee: undefined }, 2026, { additionalCards: 2 })).toBe(0);
+  });
+});
+
+describe('getAdditionalCardsFee by year', () => {
+  const card = {
+    id: 'chase-sapphire-reserve', name: 'Reserve', color: '#000', annualFeeByYear: {},
+    additionalCardFee: { label: 'Authorized users', perCard: 195, perCardByYear: { '2025': 75 }, sourceUrls: [] },
+  };
+
+  it('uses the price for that year and falls back to perCard', () => {
+    expect(getAdditionalCardsFee(card, 2025, { additionalCards: 1 })).toBe(75);
+    expect(getAdditionalCardsFee(card, 2026, { additionalCards: 2 })).toBe(390);
   });
 });

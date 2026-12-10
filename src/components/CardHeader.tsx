@@ -1,6 +1,6 @@
 import { useState, useCallback, memo } from 'react';
 import type { CreditCard, Benefit, Stats, TransactionStatus } from '@lib/types';
-import { getAnnualFee, getAdditionalCardsFee, formatDateRange } from '@lib/utils';
+import { getAnnualFee, getAdditionalCardsFee, getAdditionalCardPrice, formatDateRange } from '@lib/utils';
 import { useBenefits } from '../context/BenefitsContext';
 
 interface CardHeaderProps {
@@ -20,7 +20,7 @@ function CardHeaderComponent({ card, stats, allBenefits, selectedYear, onUpdateB
   const baseFee = getAnnualFee(card, selectedYear);
   const additionalRules = card.additionalCardFee;
   const additionalCards = settings?.additionalCards ?? 0;
-  const additionalFee = getAdditionalCardsFee(card, settings);
+  const additionalFee = getAdditionalCardsFee(card, selectedYear, settings);
   const hasRolloutDates = allBenefits.some(benefit => benefit.policies?.some(policy => policy.newCardStartsOn));
 
   const percentUsed = stats?.totalValue
@@ -99,7 +99,7 @@ function CardHeaderComponent({ card, stats, allBenefits, selectedYear, onUpdateB
                 </label>
               )}
               <span className="text-slate-500">
-                ${additionalRules.perCard} each.{additionalRules.note ? ` ${additionalRules.note}` : ''}{' '}
+                ${getAdditionalCardPrice(card, selectedYear)} each in {selectedYear}.{additionalRules.note ? ` ${additionalRules.note}` : ''}{' '}
                 {additionalRules.sourceUrls[0] && (
                   <a href={additionalRules.sourceUrls[0]} target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">Source</a>
                 )}
