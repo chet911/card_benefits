@@ -53,6 +53,7 @@ export interface BenefitUserState {
 
 export interface CardSettings {
   newCardDuringRefresh?: boolean;
+  hidden?: boolean;
 }
 
 export type ResetFrequency = 'annual' | 'twice-yearly' | 'quarterly' | 'monthly' | '4-year';
@@ -140,6 +141,16 @@ export interface Stats {
 }
 
 
+
+// Value captured vs annual fee for one card in one year
+export interface CardYearValue {
+  cardId: string;
+  year: number;
+  captured: number;
+  fee: number;
+  net: number;
+  maxValue: number;
+}
 
 // Transaction status for card data imports
 export interface TransactionStatus {

@@ -1,12 +1,14 @@
 import { useState, useCallback, useEffect, useMemo, lazy, Suspense } from 'react';
-import type { CreditCard, Benefit, BenefitDefinition, CardSettings, Stats, StoredTransaction } from '@lib/types';
-import { calculateStats } from '@lib/utils';
+import type { CreditCard, Benefit, BenefitDefinition, CardSettings, CardYearValue, StoredTransaction } from '@lib/types';
+import { calculateStats, summarizeCardYear } from '@lib/utils';
 import { Dashboard } from './pages/Dashboard';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { BenefitsProvider } from './context/BenefitsContext';
 import * as benefitsService from './services/benefits';
 import { api } from './api/client';
 import { saveCardTransactions, getCardTransactionDateRange, updateUserState, updateCardSettings, useUserBenefitsStore } from './storage/userBenefits';
+
+const YEARS = [2024, 2025, 2026];
 
 const TransactionsModal = lazy(() => import('./components/TransactionsModal/TransactionsModal').then(m => ({ default: m.TransactionsModal })));
 
@@ -16,7 +18,7 @@ function App() {
   const [definitions, setDefinitions] = useState<BenefitDefinition[]>([]);
   const [benefits, setBenefits] = useState<Benefit[]>([]);
   const [allBenefits, setAllBenefits] = useState<Benefit[]>([]);
-  const [stats, setStats] = useState<Stats | null>(null);
+  const [benefitsByYear, setBenefitsByYear] = useState<Record<number, Benefit[]>>({});
   const [selectedYear, setSelectedYear] = useState(2026);
   const [error, setError] = useState<string | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
@@ -28,13 +30,18 @@ function App() {
     if (signal?.aborted) return;
 
     const benefitsData = allBenefitsData.filter((benefit) => !benefit.ignored);
-    const statsData = calculateStats(benefitsData, year);
+
+    // Every year's benefits feed the value vs annual fee history.
+    const yearEntries = await Promise.all(YEARS.map(async (y) => [
+      y,
+      y === year ? benefitsData : (await benefitsService.getBenefits(undefined, false, y)),
+    ] as const));
 
     if (signal?.aborted) return;
 
     setAllBenefits(allBenefitsData);
     setBenefits(benefitsData);
-    setStats(statsData);
+    setBenefitsByYear(Object.fromEntries(yearEntries));
   }, []);
 
   const loadData = useCallback(async (signal: AbortSignal | undefined, year: number) => {
@@ -129,6 +136,27 @@ function App() {
     return status;
   }, [cards, transactionVersion]);
 
+  const hiddenCardIds = useMemo(() => new Set(
+    Object.entries(userData.cardSettings ?? {}).filter(([, settings]) => settings?.hidden).map(([id]) => id)
+  ), [userData.cardSettings]);
+
+  const visibleCards = useMemo(() => cards.filter(card => !hiddenCardIds.has(card.id)), [cards, hiddenCardIds]);
+  const visibleBenefits = useMemo(() => benefits.filter(b => !hiddenCardIds.has(b.cardId)), [benefits, hiddenCardIds]);
+  const visibleAllBenefits = useMemo(() => allBenefits.filter(b => !hiddenCardIds.has(b.cardId)), [allBenefits, hiddenCardIds]);
+
+  const stats = useMemo(
+    () => (cards.length ? calculateStats(visibleBenefits, selectedYear) : null),
+    [cards.length, visibleBenefits, selectedYear]
+  );
+
+  const yearValues = useMemo<CardYearValue[]>(() => visibleCards.flatMap(card =>
+    YEARS.map(year => summarizeCardYear(card, benefitsByYear[year] ?? [], year))
+  ), [visibleCards, benefitsByYear]);
+
+  const handleToggleCardHidden = useCallback((cardId: string) => {
+    updateCardSettings(cardId, { hidden: !hiddenCardIds.has(cardId) });
+  }, [hiddenCardIds]);
+
   const handleClearError = useCallback(() => {
     setUpdateError(null);
   }, []);
@@ -193,9 +221,9 @@ function App() {
               <h1 className="font-bold text-xl text-white">
                 Use Your Benefits
               </h1>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <div className="flex rounded-lg border border-slate-700 overflow-hidden">
-                  {[2024, 2025, 2026].map(year => (
+                  {YEARS.map(year => (
                     <button
                       key={year}
                       onClick={() => handleYearSelect(year)}
@@ -210,6 +238,29 @@ function App() {
                     </button>
                   ))}
                 </div>
+                {cards.length > 1 && (
+                  <div className="flex items-center gap-1 ml-2" role="group" aria-label="Cards shown">
+                    {cards.map(card => {
+                      const shown = !hiddenCardIds.has(card.id);
+                      return (
+                        <button
+                          key={card.id}
+                          onClick={() => handleToggleCardHidden(card.id)}
+                          aria-pressed={shown}
+                          title={shown ? `Hide ${card.name}` : `Show ${card.name}`}
+                          className={`px-2 py-1 text-xs rounded-full border transition-colors ${
+                            shown
+                              ? 'border-slate-400 text-slate-200'
+                              : 'border-slate-700 text-slate-500 line-through hover:text-slate-300'
+                          }`}
+                          type="button"
+                        >
+                          {card.name.replace('American Express', 'Amex')}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
                 <button
                   onClick={() => setTransactionsModalOpen(true)}
                   className="p-2 hover:bg-slate-700 rounded-lg text-slate-400 hover:text-white transition-colors"
@@ -273,10 +324,12 @@ function App() {
         >
           <ErrorBoundary>
             <Dashboard
-              benefits={benefits}
-              cards={cards}
-              allBenefits={allBenefits}
+              benefits={visibleBenefits}
+              cards={visibleCards}
+              allBenefits={visibleAllBenefits}
               stats={stats}
+              yearValues={yearValues}
+              years={YEARS}
               cardTransactionStatus={cardTransactionStatus}
               onOpenTransactions={() => setTransactionsModalOpen(true)}
             />

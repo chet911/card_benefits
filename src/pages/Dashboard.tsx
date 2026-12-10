@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
-import type { Benefit, Stats, CreditCard, TransactionStatus } from '@lib/types';
+import type { Benefit, Stats, CreditCard, CardYearValue, TransactionStatus } from '@lib/types';
 import { BenefitCard } from '../components/BenefitCard';
 import { CardHeader } from '../components/CardHeader';
+import { ValueSummary } from '../components/ValueSummary';
 import { useBenefits } from '../context/BenefitsContext';
 import { calculateStats, getTotalAnnualFee } from '@lib/utils';
 
@@ -10,6 +11,8 @@ interface DashboardProps {
   cards: CreditCard[];
   allBenefits: Benefit[];
   stats: Stats | null;
+  yearValues: CardYearValue[];
+  years: number[];
   cardTransactionStatus: Record<string, TransactionStatus>;
   onOpenTransactions: () => void;
 }
@@ -19,6 +22,8 @@ export function Dashboard({
   cards,
   allBenefits,
   stats,
+  yearValues,
+  years,
   cardTransactionStatus,
   onOpenTransactions,
 }: DashboardProps) {
@@ -76,6 +81,12 @@ export function Dashboard({
         Still available uses current allowances and imported credits. Completed means the 50% usage target was met.
         {stats.unknownAvailabilityCount > 0 ? ' Chase travel credit is excluded until its reset date is set.' : ''}
       </p>}
+
+      <ValueSummary cards={cards} yearValues={yearValues} years={years} selectedYear={selectedYear} />
+
+      {stats && cards.length === 0 && (
+        <p className="text-slate-400">All cards are hidden. Use the card buttons at the top to show one.</p>
+      )}
 
       {benefitsByCard.map(({ card, benefits: cardBenefits, allBenefits: cardAllBenefits }) => (
         cardBenefits.length > 0 && (
