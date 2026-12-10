@@ -27,7 +27,7 @@ export function Dashboard({
   cardTransactionStatus,
   onOpenTransactions,
 }: DashboardProps) {
-  const { selectedYear, onToggleEnrollment, onToggleVisibility } = useBenefits();
+  const { selectedYear, onToggleEnrollment, onToggleVisibility, cardSettings } = useBenefits();
 
   const benefitsByCard = useMemo(() => 
     cards.map(card => ({
@@ -42,7 +42,7 @@ export function Dashboard({
     ? [
         { label: 'Total Value', value: `$${stats.totalValue}` },
         {
-          label: `Used ($${getTotalAnnualFee(cards, selectedYear)} fee)`,
+          label: `Used ($${getTotalAnnualFee(cards, selectedYear, cardSettings)} fee)`,
           value: `$${stats.usedValue.toFixed(0)}`,
           valueClass: 'text-emerald-400',
         },

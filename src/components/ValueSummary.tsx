@@ -90,7 +90,7 @@ function ValueSummaryComponent({ cards, yearValues, years, selectedYear, current
         </h2>
         <div className="flex items-center gap-4 text-xs text-slate-400">
           <span className="flex items-center gap-1.5"><span className="inline-block w-3 h-2 rounded-full bg-emerald-500" />Captured</span>
-          <span className="flex items-center gap-1.5"><span className="inline-block w-0.5 h-3 bg-slate-100" />Annual fee</span>
+          <span className="flex items-center gap-1.5"><span className="inline-block w-0.5 h-3 bg-slate-100" />Fees</span>
           <span className="flex items-center gap-1.5"><span className="inline-block w-3 h-2 rounded-full bg-slate-700" />Credits available</span>
         </div>
       </div>
@@ -101,7 +101,10 @@ function ValueSummaryComponent({ cards, yearValues, years, selectedYear, current
             <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm mb-2">
               <span className="font-medium">{shortName(card.name)}</span>
               <span className="text-slate-300">
-                {money(value.captured)} captured of {money(value.maxValue)} in credits · {money(value.fee)} fee ·{' '}
+                {money(value.captured)} captured of {money(value.maxValue)} in credits ·{' '}
+                {value.additionalCardsFee > 0
+                  ? `${money(value.fee)} in fees (${money(value.baseFee)} + ${money(value.additionalCardsFee)} additional cards)`
+                  : `${money(value.fee)} fee`} ·{' '}
                 <NetLabel net={value.net} inProgress={inProgress} />
               </span>
             </div>

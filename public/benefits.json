@@ -9,6 +9,19 @@
         "2026": 895,
         "2027": 895
       },
+      "additionalCardFee": {
+        "label": "Additional Platinum Cards",
+        "perCard": 195,
+        "legacy": {
+          "fee": 175,
+          "cardsIncluded": 3,
+          "description": "Accounts opened before Aug 17, 2023 that haven't been notified of the change: $175 covers up to 3 Additional Platinum Cards, then $175 each."
+        },
+        "note": "Companion (Gold) cards have no annual fee.",
+        "sourceUrls": [
+          "https://www.americanexpress.com/en-us/benefits/additional-card/additional-platinum-card/terms-and-conditions"
+        ]
+      },
       "color": "#006fcf"
     },
     {

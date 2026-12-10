@@ -52,6 +52,19 @@ test.describe('Dashboard', () => {
     await expect(summary.getByRole('row', { name: /2024/ }).first()).toBeVisible();
   });
 
+  test('authorized user cards add to the Platinum fee and persist', async ({ page }) => {
+    const input = page.getByRole('spinbutton', { name: 'Additional Platinum Cards' });
+    await input.fill('1');
+    await expect(page.getByText('+ $195 for 1 additional card = $1090')).toBeVisible();
+    const summary = page.locator('section[aria-labelledby="value-summary-title"]');
+    await expect(summary.getByText('$1,090 in fees ($895 + $195 additional cards)')).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole('spinbutton', { name: 'Additional Platinum Cards' })).toHaveValue('1');
+    await page.getByLabel(/Legacy pricing/).check();
+    await expect(page.getByText('+ $175 for 1 additional card = $1070')).toBeVisible();
+  });
+
   test('hiding a card removes it from the dashboard and persists', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Chase Sapphire Reserve' })).toBeVisible();
     await page.getByRole('button', { name: 'Chase Sapphire Reserve' }).click();

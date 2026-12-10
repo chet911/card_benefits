@@ -151,7 +151,7 @@ User data is stored under the key `use-your-benefits`. Calculated amounts and st
       annualResetDate?: string;
     }
   },
-  cardSettings?: Record<string, { newCardDuringRefresh?: boolean; hidden?: boolean }>,
+  cardSettings?: Record<string, { newCardDuringRefresh?: boolean; hidden?: boolean; additionalCards?: number; legacyAdditionalCardFee?: boolean }>,
   cardTransactions?: Record<string, { transactions: StoredTransaction[]; importedAt: string }>,
   // Usage logged by hand or imported from a usage CSV (date,benefit,amount,note), keyed by card ID.
   // Entries dated inside the card's imported statement range are ignored so credits are not counted twice.

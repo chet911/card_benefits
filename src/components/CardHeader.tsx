@@ -1,6 +1,6 @@
 import { useState, useCallback, memo } from 'react';
 import type { CreditCard, Benefit, Stats, TransactionStatus } from '@lib/types';
-import { getAnnualFee, formatDateRange } from '@lib/utils';
+import { getAnnualFee, getAdditionalCardsFee, formatDateRange } from '@lib/utils';
 import { useBenefits } from '../context/BenefitsContext';
 
 interface CardHeaderProps {
@@ -16,6 +16,11 @@ interface CardHeaderProps {
 function CardHeaderComponent({ card, stats, allBenefits, selectedYear, onUpdateBenefit, transactionStatus, onOpenTransactions }: CardHeaderProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const { cardSettings, onCardSettingsChange } = useBenefits();
+  const settings = cardSettings[card.id];
+  const baseFee = getAnnualFee(card, selectedYear);
+  const additionalRules = card.additionalCardFee;
+  const additionalCards = settings?.additionalCards ?? 0;
+  const additionalFee = getAdditionalCardsFee(card, settings);
   const hasRolloutDates = allBenefits.some(benefit => benefit.policies?.some(policy => policy.newCardStartsOn));
 
   const percentUsed = stats?.totalValue
@@ -59,7 +64,48 @@ function CardHeaderComponent({ card, stats, allBenefits, selectedYear, onUpdateB
             <h2 className="text-2xl font-bold">{card.name}</h2>
             {transactionPill}
           </div>
-          <p className="text-slate-400">${getAnnualFee(card, selectedYear)}/year annual fee in {selectedYear}</p>
+          <p className="text-slate-400">
+            ${baseFee}/year annual fee in {selectedYear}
+            {additionalFee > 0 && (
+              <> + ${additionalFee} for {additionalCards} additional card{additionalCards === 1 ? '' : 's'} = <span className="text-slate-200">${baseFee + additionalFee}</span></>
+            )}
+          </p>
+          {additionalRules && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-slate-400">
+              <label className="flex items-center gap-2">
+                {additionalRules.label}
+                <input
+                  type="number"
+                  min={0}
+                  max={20}
+                  step={1}
+                  value={additionalCards}
+                  onChange={event => {
+                    const value = Math.min(20, Math.max(0, Math.floor(Number(event.target.value) || 0)));
+                    onCardSettingsChange(card.id, { additionalCards: value });
+                  }}
+                  className="w-14 rounded bg-slate-900 border border-slate-600 px-2 py-1 text-slate-200"
+                />
+              </label>
+              {additionalCards > 0 && additionalRules.legacy && (
+                <label className="flex items-center gap-2" title={additionalRules.legacy.description}>
+                  <input
+                    type="checkbox"
+                    checked={!!settings?.legacyAdditionalCardFee}
+                    onChange={event => onCardSettingsChange(card.id, { legacyAdditionalCardFee: event.target.checked })}
+                    className="rounded border-slate-600 bg-slate-700"
+                  />
+                  Legacy pricing (${additionalRules.legacy.fee} for up to {additionalRules.legacy.cardsIncluded})
+                </label>
+              )}
+              <span className="text-slate-500">
+                ${additionalRules.perCard} each.{additionalRules.note ? ` ${additionalRules.note}` : ''}{' '}
+                {additionalRules.sourceUrls[0] && (
+                  <a href={additionalRules.sourceUrls[0]} target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">Source</a>
+                )}
+              </span>
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-2">
           {ignoredCount > 0 && (
