@@ -370,10 +370,10 @@ The Vite plugin transforms these to relative paths for the generated HTML.
 
 The app header includes two icon links (top-right):
 - **Book icon**: Links to `readme.html`
-- **GitHub icon**: Links to `https://github.com/lg/use-your-benefits`
+- **GitHub icon**: Links to `https://github.com/chet911/card_benefits`
 
 ## Live URLs
 
-- **App**: https://lg.github.io/use-your-benefits
-- **README**: https://lg.github.io/use-your-benefits/readme.html
-- **GitHub**: https://github.com/lg/use-your-benefits
+- **App**: https://chet911.github.io/card_benefits
+- **README**: https://chet911.github.io/card_benefits/readme.html
+- **GitHub**: https://github.com/chet911/card_benefits

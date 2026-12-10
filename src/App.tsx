@@ -8,9 +8,9 @@ import * as benefitsService from './services/benefits';
 import { api } from './api/client';
 import { saveCardTransactions, getCardTransactionDateRange, updateUserState, updateCardSettings, useUserBenefitsStore } from './storage/userBenefits';
 
-const YEARS = [2024, 2025, 2026];
-
 const TransactionsModal = lazy(() => import('./components/TransactionsModal/TransactionsModal').then(m => ({ default: m.TransactionsModal })));
+
+const YEARS = [2024, 2025, 2026, 2027];
 
 function App() {
   const userData = useUserBenefitsStore();
@@ -19,7 +19,7 @@ function App() {
   const [benefits, setBenefits] = useState<Benefit[]>([]);
   const [allBenefits, setAllBenefits] = useState<Benefit[]>([]);
   const [benefitsByYear, setBenefitsByYear] = useState<Record<number, Benefit[]>>({});
-  const [selectedYear, setSelectedYear] = useState(2026);
+  const [selectedYear, setSelectedYear] = useState(() => Math.min(Math.max(new Date().getFullYear(), YEARS[0]), YEARS[YEARS.length - 1]));
   const [error, setError] = useState<string | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [transactionsModalOpen, setTransactionsModalOpen] = useState(false);
@@ -303,7 +303,7 @@ function App() {
               </a>
               {/* GitHub icon */}
               <a
-                href="https://github.com/lg/use-your-benefits"
+                href="https://github.com/chet911/card_benefits"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 hover:bg-slate-700 rounded-lg text-slate-400 hover:text-white transition-colors"

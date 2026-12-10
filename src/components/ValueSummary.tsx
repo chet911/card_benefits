@@ -141,7 +141,7 @@ function ValueSummaryComponent({ cards, yearValues, years, selectedYear, current
             </tr>
           </thead>
           <tbody>
-            {years.flatMap(year => cards.map(card => {
+            {years.filter(year => year <= currentYear || year === selectedYear).flatMap(year => cards.map(card => {
               const value = find(card.id, year);
               if (!value) return null;
               const selected = year === selectedYear;
