@@ -118,8 +118,19 @@ export interface CardTransactionStore {
   matchedByBenefit?: Record<string, StoredTransaction[]>;
 }
 
+// Usage the user logged by hand or imported from their own tracking spreadsheet.
+// Counts toward a benefit the same way a matched statement credit does.
+export interface ManualCredit {
+  id: string;
+  benefitId: string;
+  date: string; // ISO date (UTC midnight)
+  amount: number; // Positive credit value
+  note?: string;
+}
+
 export interface UserBenefitsData {
   benefits: Record<string, BenefitUserState>;
+  manualCredits?: Record<string, ManualCredit[]>; // Keyed by card ID
   importNotes?: Record<string, string>;
   cardTransactions?: Record<string, CardTransactionStore>;
   cardSettings?: Record<string, CardSettings>;
@@ -155,6 +166,7 @@ export interface CardYearValue {
 // Transaction status for card data imports
 export interface TransactionStatus {
   dateRange: { min: Date; max: Date } | null;
+  loggedCount?: number;
 }
 
 // Progress segment type used by UI components

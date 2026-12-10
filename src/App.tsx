@@ -1,12 +1,12 @@
 import { useState, useCallback, useEffect, useMemo, lazy, Suspense } from 'react';
-import type { CreditCard, Benefit, BenefitDefinition, CardSettings, CardYearValue, StoredTransaction } from '@lib/types';
+import type { CreditCard, Benefit, BenefitDefinition, CardSettings, CardYearValue, StoredTransaction, TransactionStatus } from '@lib/types';
 import { calculateStats, summarizeCardYear } from '@lib/utils';
 import { Dashboard } from './pages/Dashboard';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { BenefitsProvider } from './context/BenefitsContext';
 import * as benefitsService from './services/benefits';
 import { api } from './api/client';
-import { saveCardTransactions, getCardTransactionDateRange, updateUserState, updateCardSettings, useUserBenefitsStore } from './storage/userBenefits';
+import { saveCardTransactions, getCardTransactionDateRange, getManualCredits, updateUserState, updateCardSettings, useUserBenefitsStore } from './storage/userBenefits';
 
 const TransactionsModal = lazy(() => import('./components/TransactionsModal/TransactionsModal').then(m => ({ default: m.TransactionsModal })));
 
@@ -115,6 +115,11 @@ function App() {
     setUpdateError(null);
   }, [selectedYear, refreshBenefits]);
 
+  const handleLoggedUsageChange = useCallback(async () => {
+    setTransactionVersion(v => v + 1);
+    await refreshBenefits(selectedYear);
+  }, [selectedYear, refreshBenefits]);
+
   const handleAnnualResetDateChange = useCallback(async (id: string, date: string) => {
     updateUserState(id, { annualResetDate: date || undefined });
     await refreshBenefits(selectedYear);
@@ -129,9 +134,12 @@ function App() {
   // transactionVersion triggers recomputation when transactions change
   const cardTransactionStatus = useMemo(() => {
     void transactionVersion; // Used to trigger recomputation
-    const status: Record<string, { dateRange: { min: Date; max: Date } | null }> = {};
+    const status: Record<string, TransactionStatus> = {};
     for (const card of cards) {
-      status[card.id] = { dateRange: getCardTransactionDateRange(card.id) };
+      status[card.id] = {
+        dateRange: getCardTransactionDateRange(card.id),
+        loggedCount: getManualCredits(card.id).length,
+      };
     }
     return status;
   }, [cards, transactionVersion]);
@@ -344,6 +352,7 @@ function App() {
           definitions={definitions}
           onClose={() => setTransactionsModalOpen(false)}
           onTransactionsUpdate={handleTransactionsUpdate}
+          onLoggedUsageChange={handleLoggedUsageChange}
         />
       </Suspense>
     </div>

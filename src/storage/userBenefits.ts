@@ -4,6 +4,7 @@ import type {
   BenefitUserState,
   CardTransactionStore,
   CardSettings,
+  ManualCredit,
   StoredTransaction,
   UserBenefitsData,
 } from '@lib/types';
@@ -40,6 +41,7 @@ function parseStoredData(stored: string | null): UserBenefitsData {
       importNotes: parsed.importNotes ?? {},
       cardTransactions: parsed.cardTransactions ?? {},
       cardSettings: parsed.cardSettings ?? {},
+      manualCredits: parsed.manualCredits ?? {},
     };
   } catch {
     return getDefaultData();
@@ -171,4 +173,16 @@ export function getCardTransactionDateRange(cardId: string): { min: Date; max: D
     min: new Date(Math.min(...dates.map(d => d.getTime()))),
     max: new Date(Math.max(...dates.map(d => d.getTime()))),
   };
+}
+
+// ===== Manual Credits (logged usage) =====
+
+export function getManualCredits(cardId: string): ManualCredit[] {
+  return getUserBenefitsData().manualCredits?.[cardId] ?? [];
+}
+
+export function saveManualCredits(cardId: string, credits: ManualCredit[]): void {
+  const data = getUserBenefitsData();
+  data.manualCredits = { ...data.manualCredits, [cardId]: credits };
+  saveUserBenefitsData(data);
 }
